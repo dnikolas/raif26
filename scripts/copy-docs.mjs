@@ -1,7 +1,8 @@
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 
 mkdirSync('docs', { recursive: true });
-copyFileSync('dist/index.html', 'docs/index.html');
+copyFileSync('dist/index.html', 'docs/app.html');
+copyFileSync('share/index.html', 'docs/index.html');
 
 for (const file of ['og.jpg']) {
   const fromDist = `dist/${file}`;
