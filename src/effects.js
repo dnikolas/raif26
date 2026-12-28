@@ -56,15 +56,21 @@ export function createFx(canvas) {
     }
   }
 
-  function blizzard(count = 90) {
+  function blizzard(count = 220, origin = {}) {
+    const ox = origin.x ?? w * 0.5;
+    const oy = origin.y ?? h * 0.28;
     for (let i = 0; i < count; i += 1) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 1.8 + Math.random() * 6.4;
       particles.push({
-        x: w * 0.5 + (Math.random() - 0.5) * 40,
-        y: h * 0.28 + (Math.random() - 0.5) * 30,
-        r: 1.4 + Math.random() * 3.2,
-        s: 1.2 + Math.random() * 2.4,
-        a: 0.55 + Math.random() * 0.4,
-        drift: Math.random() * Math.PI * 2,
+        flurry: true,
+        x: ox + (Math.random() - 0.5) * 18,
+        y: oy + (Math.random() - 0.5) * 18,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        r: 1.5 + Math.random() * 3.6,
+        a: 0.6 + Math.random() * 0.4,
+        life: 1,
       });
     }
   }
@@ -110,6 +116,21 @@ export function createFx(canvas) {
           ctx.fillRect(-p.r, -p.r * 0.4, p.r * 2, p.r * 0.8);
         }
         ctx.restore();
+        return true;
+      }
+      if (p.flurry) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.035;
+        p.vx *= 0.992;
+        p.life -= 0.007;
+        if (p.life <= 0 || p.y > h + 12 || p.x < -12 || p.x > w + 12) return false;
+        ctx.globalAlpha = Math.max(p.a * p.life, 0);
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
         return true;
       }
       if (p.spark) {

@@ -51,21 +51,10 @@ async function renderCardBlob() {
   ctx.font = '900 64px Nunito, sans-serif';
   wrap(ctx, story.title, 72, 1200, 936, 72);
 
-  story.summary.forEach((item, i) => {
-    const col = i % 2;
-    const row = Math.floor(i / 2);
-    const x = 72 + col * 480;
-    const y = 1400 + row * 120;
-    ctx.fillStyle = 'rgba(255,255,255,.1)';
-    roundRect(ctx, x, y, 450, 100, 24);
-    ctx.fill();
-    ctx.fillStyle = '#fff8ee';
-    ctx.font = '900 40px Nunito, sans-serif';
-    ctx.fillText(item.value, x + 24, y + 46);
-    ctx.font = '700 24px Nunito, sans-serif';
-    ctx.fillStyle = 'rgba(255,248,238,.86)';
-    ctx.fillText(item.label, x + 24, y + 80);
-  });
+  const finale = story.slides.find((slide) => slide.id === 'finale');
+  ctx.fillStyle = 'rgba(255,248,238,.92)';
+  ctx.font = '700 36px Nunito, sans-serif';
+  wrap(ctx, `${finale.title} ${finale.greeting}`, 72, 1420, 936, 48);
 
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }

@@ -72,8 +72,8 @@ function renderSlide(slide, index) {
   } else if (slide.kind === 'finale') {
     copy = `<div class="copy">
       <div class="kicker">${slide.kicker}</div>
+      <h2 class="title">${slide.title}</h2>
       <p class="note">${slide.greeting}</p>
-      <div class="summary">${story.summary.map((s) => `<div><strong>${s.value}</strong><span>${s.label}</span></div>`).join('')}</div>
       <div class="row-btns">
         <button class="cta" data-save>${slide.save}</button>
         <button class="ghost" data-replay>${slide.replay}</button>
@@ -259,8 +259,7 @@ function shakeGlobe(slideEl) {
   const art = slideEl.querySelector('.art-wrap');
   const hint = slideEl.querySelector('.hint');
   slideEl.dataset.shaken = '1';
-  fx.blizzard(110);
-  fx.burst('confetti', 24, { x: stage.clientWidth * 0.5, y: stage.clientHeight * 0.28 });
+  fx.blizzard(280, { x: stage.clientWidth * 0.5, y: stage.clientHeight * 0.28 });
   if (!reduce()) {
     gsap.fromTo(art, { x: 0, rotate: 0 }, {
       keyframes: [
@@ -280,8 +279,7 @@ function unwrapCandy(slideEl) {
   const art = slideEl.querySelector('.art-wrap');
   const hint = slideEl.querySelector('.hint');
   slideEl.dataset.opened = '1';
-  fx.burst('coins', 36, { x: stage.clientWidth * 0.52, y: stage.clientHeight * 0.3 });
-  fx.burst('confetti', 64, { x: stage.clientWidth * 0.52, y: stage.clientHeight * 0.3 });
+  fx.burst('confetti', 90, { x: stage.clientWidth * 0.52, y: stage.clientHeight * 0.3 });
   if (!reduce()) {
     gsap.fromTo(art, { scale: 1, rotate: 0 }, {
       keyframes: [
