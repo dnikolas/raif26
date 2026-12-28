@@ -4,7 +4,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 export default defineConfig({
   plugins: [viteSingleFile()],
   build: {
-    outDir: 'docs',
+    outDir: 'dist',
     assetsInlineLimit: 100000000,
     cssCodeSplit: false,
     emptyOutDir: true,

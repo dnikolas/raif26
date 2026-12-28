@@ -3,7 +3,7 @@ import './styles.css';
 import { story } from './data.js';
 import { images } from './assets.js';
 import { createFx } from './effects.js';
-import { saveShareCard } from './share.js';
+import { prepareShareCard, saveShareCard } from './share.js';
 
 const SLIDE_MS = 9000;
 const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -314,6 +314,7 @@ function go(next) {
   playSlide(slide);
   fx.start(story.slides[index].id === 'finale' || story.slides[index].id === 'cover' ? 'finale' : 'snow');
   if (story.slides[index].id === 'finale') {
+    prepareShareCard();
     const spark = () => { if (index === slides.length - 1) { fx.sparks(10); sparkTimer = setTimeout(spark, 700); } };
     clearTimeout(sparkTimer);
     sparkTimer = setTimeout(spark, 400);

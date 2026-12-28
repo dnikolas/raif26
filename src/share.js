@@ -1,6 +1,12 @@
 import { story } from './data.js';
 import { images } from './assets.js';
 
+const FILE_NAME = 'reestr-itogi-2026.png';
+
+let cachedFile = null;
+let preparing = null;
+let previewUrl = '';
+
 function load(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -10,7 +16,12 @@ function load(src) {
   });
 }
 
-export async function saveShareCard() {
+function isIOS() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+async function renderCardBlob() {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1920;
@@ -56,13 +67,83 @@ export async function saveShareCard() {
     ctx.fillText(item.label, x + 24, y + 80);
   });
 
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-  const url = URL.createObjectURL(blob);
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+}
+
+export function prepareShareCard() {
+  if (cachedFile) return Promise.resolve(cachedFile);
+  if (!preparing) {
+    preparing = renderCardBlob().then((blob) => {
+      cachedFile = new File([blob], FILE_NAME, { type: 'image/png' });
+      return cachedFile;
+    });
+  }
+  return preparing;
+}
+
+function downloadFile(file) {
+  const url = URL.createObjectURL(file);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'reestr-itogi-2026.png';
+  a.download = file.name;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function closePreview() {
+  document.querySelector('.share-preview')?.remove();
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = '';
+  }
+}
+
+function showPreview(file) {
+  closePreview();
+  previewUrl = URL.createObjectURL(file);
+  const box = document.createElement('div');
+  box.className = 'share-preview';
+  box.innerHTML = `
+    <button class="share-preview-close" type="button" aria-label="Закрыть">Закрыть</button>
+    <img src="${previewUrl}" alt="Итоги года 2026">
+    <p>Нажмите и удерживайте картинку, чтобы сохранить или отправить её.</p>
+  `;
+  box.querySelector('.share-preview-close').addEventListener('click', closePreview);
+  document.body.appendChild(box);
+}
+
+async function shareOrDownload(file) {
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: story.title,
+        text: 'Итоги года 2026 на Реестре владельцев ПИФ',
+      });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+
+  if (isIOS()) {
+    showPreview(file);
+    return;
+  }
+
+  downloadFile(file);
+}
+
+export function saveShareCard() {
+  if (cachedFile) {
+    shareOrDownload(cachedFile);
+    return;
+  }
+  prepareShareCard().then(shareOrDownload);
 }
 
 function wrap(ctx, text, x, y, max, lh) {
