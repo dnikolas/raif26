@@ -71,7 +71,6 @@ function renderSlide(slide, index) {
     </div>`;
   } else if (slide.kind === 'finale') {
     copy = `<div class="copy">
-      <div class="kicker">${slide.kicker}</div>
       <h2 class="title">${slide.title}</h2>
       <p class="note">${slide.greeting}</p>
       <div class="row-btns">
